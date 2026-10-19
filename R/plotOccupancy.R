@@ -18,7 +18,6 @@ setGeneric('plotOccupancy',function(x,cls = 'class', ...)
   standardGeneric('plotOccupancy'))
 
 #' @rdname plotOccupancy
-#' @importFrom ggplot2 element_line
 
 setMethod('plotOccupancy',signature = 'AnalysisData',
           function(x,cls = 'class'){
