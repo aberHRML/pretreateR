@@ -5,7 +5,7 @@
 \alias{Analysis-class}
 \title{Analysis S4 class}
 \description{
-An S4 class to store analysis results.
+An S4 class to store raw data and pre-treatment results.
 }
 \section{Slots}{
 
@@ -17,9 +17,5 @@ An S4 class to store analysis results.
 \item{\code{raw}}{list containing info and raw data}
 
 \item{\code{pre-treated}}{list containing preTreated info and raw data}
-
-\item{\code{modelling}}{list containing modelling results}
-
-\item{\code{correlations}}{tibble containing weighted edgelist of correlations}
 }}
 
