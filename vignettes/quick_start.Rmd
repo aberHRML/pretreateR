@@ -1,6 +1,6 @@
 ---
 title: "Quick start example analysis"
-subtitle: "`r paste0('metabolyseR v',packageVersion('metabolyseR'))`"
+subtitle: "`r paste0('pretreateR v',packageVersion('pretreateR'))`"
 author: "Jasen Finch"
 date: "`r format(Sys.time(), '%d %B, %Y')`"
 output: 
@@ -29,7 +29,7 @@ The analysis will also include use of the pipe `%>%` from the [magrittr](https:/
 First load the necessary packages.
 
 ```{r setup}
-library(metabolyseR)
+library(pretreateR)
 library(metaboData)
 ```
 
@@ -80,50 +80,26 @@ d
 
 This has reduced the data set to `r nFeatures(d)` relevant features.
 
-The structure of the data can be visualised using both unsupervised and supervised methods. For instance, the first two principle components from a principle component analysis (PCA) of the data with the sample points coloured by infection class can be plotted using: 
+PCA can help inspect the structure of the pre-treated data and identify unusual samples.
 
 ```{r pca}
 plotPCA(d,cls = 'day',xAxis = 'PC1',yAxis = 'PC2')
 ```
 
-And similarly, multidimensional scaling (MDS) of sample proximity values from a supervised random forest classification model along with receiver operator characteristic (ROC) curves.
-
-```{r supervised_RF}
-plotSupervisedRF(d,cls = 'day')
-```
-
-A progression can clearly be seen from the earliest to latest infected time points.
-
-For feature selection, one-way analysis of variance (ANOVA) can be performed for each feature to identify features significantly explanatory for the infection time point.
-
-```{r anova}
-anova_results <- d %>%
-  anova(cls = 'day')
-```
-
-A table of the significantly explanatory features can be extracted with a bonferroni correction adjusted p value < 0.05 using:
-
-```{r explanatoty_features_extract}
-explan_feat <- explanatoryFeatures(anova_results,threshold = 0.05)
-```
-
-```{r,explanatory_features}
-explan_feat
-```
-
-The ANOVA has identified `r nrow(explan_feat)` features significantly explanatory over the infection time course.
-A heat map of the mean relative intensity for each class of these explanatory features can be plotted to visualise their trends between the infection time point classes.
-
-```{r rf_heatmap,fig.height=10,fig.width=5}
-plotExplanatoryHeatmap(anova_results,
-                       threshold = 0.05,
-                       featureNames = FALSE)
-```
-
-Many of the explanatory features can be seen to be most highly abundant in the final infection time point `5`.
-
-Finally, box plots of the trends of individual features can be plotted, such as the `N341` feature below.
+Individual features can also be inspected after pre-treatment.
 
 ```{r feature_plot}
-plotFeature(anova_results,feature = 'N341',cls = 'day')
+plotFeature(d,feature = 'N341',cls = 'day')
+```
+
+For a reusable routine, define the steps and pass them to `metabolyse()`.
+
+```{r routine}
+p <- analysisParameters()
+parameters(p,'pre-treatment') <- preTreatmentParameters(
+  list(occupancyFilter = 'maximum', transform = 'TICnorm')
+)
+changeParameter(p,'cls') <- 'day'
+analysis <- metabolyse(abr1$neg,abr1$fact,p,verbose = FALSE)
+preTreated(analysis)
 ```
