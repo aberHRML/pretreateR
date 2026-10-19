@@ -1,6 +1,6 @@
-#' Perform an analysis
+#' Perform a pre-treatment routine
 #' @rdname metabolyse
-#' @description Perform analyses containing multiple analysis element steps.
+#' @description Apply an ordered sequence of pre-treatment methods.
 #' @param data tibble or data.frame containing data to analyse
 #' @param info tibble or data.frame containing data info or meta data
 #' @param parameters an object of AnalysisParameters class containing 
@@ -19,14 +19,13 @@
 #' library(metaboData)
 #' 
 #' ## Generate analysis parameters
-#' p <- analysisParameters(c('pre-treatment','modelling'))
+#' p <- analysisParameters()
 #' 
-#' ## Alter pre-treatment and modelling parameters to use different methods
+#' ## Alter pre-treatment parameters to use different methods
 #' parameters(p,'pre-treatment') <- preTreatmentParameters(
 #'   list(occupancyFilter = 'maximum',
 #'        transform = 'TICnorm')
 #' )
-#' parameters(p,'modelling') <- modellingParameters('anova')
 #' 
 #' ## Change "cls" parameters 
 #' changeParameter(p,'cls') <- 'day'
@@ -36,31 +35,25 @@
 #'                        abr1$fact,
 #'                        p)
 #'                        
-#' ## Re-analyse to include correlation analysis
-#' analysis <- reAnalyse(analysis,
-#'                       parameters = analysisParameters('correlations'))
+#' ## Repeat pre-treatment from the raw data with a stricter occupancy filter
+#' changeParameter(p,'occupancy') <- 0.8
+#' analysis <- reAnalyse(analysis, parameters = p)
 #'
 #' print(analysis)
 #' 
-#' @importFrom methods slotNames slot
-#' @importFrom tibble tibble as_tibble 
-#' @importFrom utils packageVersion
-#' @importFrom cli console_width
-#' @importFrom crayon yellow green
-#' @importFrom lubridate seconds_to_period
 #' @export
 
 metabolyse <- function(data,
                        info,
                        parameters = analysisParameters(), 
                        verbose = TRUE){
-  version <- packageVersion('metabolyseR') %>% as.character()
+  version <- packageVersion('pretreateR') %>% as.character()
   analysisStart <- date()
   
   if (verbose == TRUE) {
     startTime <- proc.time()
     message(
-      blue('\nmetabolyseR '),
+      blue('\npretreateR '),
       ' ',
       red(str_c('v',version)),
       ' ',
@@ -84,9 +77,7 @@ metabolyse <- function(data,
                     verbose = verbose),
                   parameters = parameters,
                   raw = analysisData(data,info),
-                  `pre-treated` = new('AnalysisData'),
-                  modelling = list(),
-                  correlations = tibble()
+                  `pre-treated` = new('AnalysisData')
   )
   
   elements <- analysisElements()
@@ -121,17 +112,16 @@ setGeneric('reAnalyse',
              standardGeneric('reAnalyse'))
 
 #' @rdname metabolyse
-#' @importFrom methods slot slot<-
 
 setMethod('reAnalyse',signature = 'Analysis',function(analysis,
                       parameters = analysisParameters(), 
                       verbose = TRUE){
-  version <- packageVersion('metabolyseR') %>% as.character()
+  version <- packageVersion('pretreateR') %>% as.character()
   analysisStart <- date()
   if (verbose == TRUE) {
     startTime <- proc.time()
     cat('\n',
-        blue('metabolyseR'),
+        blue('pretreateR'),
         ' ',
         red(str_c('v',version)),
         ' ',
@@ -143,6 +133,8 @@ setMethod('reAnalyse',signature = 'Analysis',function(analysis,
     cat(rep('_',console_width()),'\n\n',sep = '')
   }
   
+  analysis@log$verbose <- verbose
+
   elements <- slotNames(parameters)
   elements <- elements[map_dbl(elements,
                                ~{length(slot(parameters,.x))}) > 0]
