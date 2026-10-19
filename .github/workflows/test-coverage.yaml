@@ -1,21 +1,23 @@
-# Workflow derived from https://github.com/r-lib/actions/tree/v2/examples
-# Need help debugging build failures? Start at https://github.com/r-lib/actions#where-to-find-help
+# Badge assets: https://github.com/pachadotdev/ghacoveragebadge
 on:
   push:
     branches: [main, master]
   pull_request:
     branches: [main, master]
+  workflow_dispatch:
 
 name: test-coverage
 
 jobs:
   test-coverage:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - uses: r-lib/actions/setup-r@v2
         with:
@@ -26,14 +28,36 @@ jobs:
           extra-packages: any::covr
           needs: coverage
 
-      - name: Test coverage
+      - name: Test coverage and generate badge
         run: |
-          covr::codecov(
+          coverage <- covr::package_coverage(
             quiet = FALSE,
             clean = FALSE,
             install_path = file.path(Sys.getenv("RUNNER_TEMP"), "package")
           )
+          percent <- round(covr::percent_coverage(coverage))
+          stopifnot(is.finite(percent))
+          cat("Coverage:", percent, "%\n")
+          colors <- c("red", "orange", "yellow", "yellowgreen", "green", "brightgreen")
+          color <- colors[findInterval(percent, c(50, 60, 70, 80, 90)) + 1L]
+          output <- file.path(Sys.getenv("RUNNER_TEMP"), "coverage-badge")
+          dir.create(output, recursive = TRUE, showWarnings = FALSE)
+          badge <- file.path(output, "coverage.svg")
+          download.file(paste0(
+            "https://raw.githubusercontent.com/pachadotdev/ghacoveragebadge/",
+            "8a67be00cb4364b358b707e278e798d7abe6978e/badges/", color, ".svg"
+          ), badge, mode = "wb")
+          svg <- readLines(badge, warn = FALSE)
+          stopifnot(any(grepl("{{ COVERAGE }}", svg, fixed = TRUE)))
+          writeLines(gsub("{{ COVERAGE }}", percent, svg, fixed = TRUE), badge)
         shell: Rscript {0}
+
+      - name: Publish coverage badge
+        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        uses: JamesIves/github-pages-deploy-action@v4.4.1
+        with:
+          branch: coverage
+          folder: ${{ runner.temp }}/coverage-badge
 
       - name: Show testthat output
         if: always()
@@ -44,7 +68,7 @@ jobs:
 
       - name: Upload test results
         if: failure()
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: coverage-test-failures
           path: ${{ runner.temp }}/package
