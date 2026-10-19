@@ -37,7 +37,6 @@ setGeneric("correctionCenter",
              standardGeneric("correctionCenter"))
 
 #' @rdname correction
-#' @importFrom furrr future_map 
 
 setMethod('correctionCenter',signature = 'AnalysisData',
           function(d, 
