@@ -27,7 +27,7 @@
 #' @examples 
 #' 
 #' ## Each of the following examples shows the application of the transformation and then 
-#' ## a Linear Discriminant Analysis is plotted to show it's effect on the data structure.
+#' ## a PCA diagnostic is plotted to show it's effect on the data structure.
 #' 
 #' ## Initial example data preparation
 #' library(metaboData)
@@ -36,68 +36,68 @@
 #'  occupancyMaximum(occupancy = 2/3)
 #' 
 #' d %>% 
-#'  plotLDA(cls = 'day')
+#'  plotPCA(cls = 'day')
 #'  
 #' 
 #' ## Arc-sine transformation
 #' d %>% 
 #'  transformArcSine() %>% 
-#'  plotLDA(cls = 'day')
+#'  plotPCA(cls = 'day')
 #' 
 #' ## Auto scaling
 #' d %>% 
 #'  transformAuto() %>% 
-#'  plotLDA(cls = 'day')
+#'  plotPCA(cls = 'day')
 #' 
 #' ## Mean centring
 #' d %>% 
 #'  transformCenter()%>% 
-#'  plotLDA(cls = 'day')
+#'  plotPCA(cls = 'day')
 #' 
 #' ## Level scaling
 #' d %>% 
 #'  transformLevel() %>% 
-#'  plotLDA(cls = 'day')
+#'  plotPCA(cls = 'day')
 #' 
 #' ## Natural logarithmic transformation
 #' d %>% 
 #'  transformLn() %>% 
-#'  plotLDA(cls = 'day')
+#'  plotPCA(cls = 'day')
 #' 
 #' ## Logarithmic transformation
 #' d %>% 
 #'  transformLog10()%>% 
-#'  plotLDA(cls = 'day')
+#'  plotPCA(cls = 'day')
 #' 
 #' ## Pareto scaling
 #' d %>% 
 #'  transformPareto() %>% 
-#'  plotLDA(cls = 'day')
+#'  plotPCA(cls = 'day')
 #'
 #' ## Percentage scaling
 #' d %>% 
 #'  transformPercent() %>% 
-#'  plotLDA(cls = 'day')
+#'  plotPCA(cls = 'day')
 #' 
 #' ## Range scaling
 #' d %>% 
 #'  transformRange() %>% 
-#'  plotLDA(cls = 'day')
+#'  plotPCA(cls = 'day')
 #' 
 #' ## Square root scaling
 #' d %>% 
 #'  transformSQRT() %>% 
-#'  plotLDA(cls = 'day')
+#'  plotPCA(cls = 'day')
 #' 
 #' ## Total ion count nromalisation
 #' d %>% 
 #'  transformTICnorm() %>% 
-#'  plotLDA(cls = 'day')
+#'  plotPCA(cls = 'day')
 #' 
 #' ## Vast scaling
 #' d %>% 
 #'  transformVast() %>% 
-#'  plotLDA(cls = 'day')
+#'  plotPCA(cls = 'day')
 #' @export
 
 setGeneric("transformArcSine", function(d)
@@ -214,7 +214,6 @@ setGeneric("transformPercent", function(d)
   standardGeneric("transformPercent"))
 
 #' @rdname transform
-#' @importFrom purrr map_dfc
 setMethod('transformPercent',signature = 'AnalysisData',
           function(d){
             dat(d) <- dat(d) %>% 
