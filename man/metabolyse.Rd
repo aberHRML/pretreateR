@@ -4,7 +4,7 @@
 \alias{metabolyse}
 \alias{reAnalyse}
 \alias{reAnalyse,Analysis-method}
-\title{Perform an analysis}
+\title{Perform a pre-treatment routine}
 \usage{
 metabolyse(data, info, parameters = analysisParameters(), verbose = TRUE)
 
@@ -29,7 +29,7 @@ analysis results}
 An S4 object of class \code{Analysis}.
 }
 \description{
-Perform analyses containing multiple analysis element steps.
+Apply an ordered sequence of pre-treatment methods.
 }
 \details{
 Routine analyses are those that are often made up of numerous steps where parameters have likely already been previously established.
@@ -42,14 +42,13 @@ The \code{reAnalyse} method can be used to perform further analyses on the resul
 library(metaboData)
 
 ## Generate analysis parameters
-p <- analysisParameters(c('pre-treatment','modelling'))
+p <- analysisParameters()
 
-## Alter pre-treatment and modelling parameters to use different methods
+## Alter pre-treatment parameters to use different methods
 parameters(p,'pre-treatment') <- preTreatmentParameters(
   list(occupancyFilter = 'maximum',
        transform = 'TICnorm')
 )
-parameters(p,'modelling') <- modellingParameters('anova')
 
 ## Change "cls" parameters 
 changeParameter(p,'cls') <- 'day'
@@ -59,9 +58,9 @@ analysis <- metabolyse(abr1$neg[,1:200],
                        abr1$fact,
                        p)
                        
-## Re-analyse to include correlation analysis
-analysis <- reAnalyse(analysis,
-                      parameters = analysisParameters('correlations'))
+## Repeat pre-treatment from the raw data with a stricter occupancy filter
+changeParameter(p,'occupancy') <- 0.8
+analysis <- reAnalyse(analysis, parameters = p)
 
 print(analysis)
 
