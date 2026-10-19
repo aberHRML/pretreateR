@@ -6,5 +6,5 @@ test_that('changeParameter changes all parameters present',{
   changeParameter(p,'cls') <- 'day'
   
   expect_equal(parameters(p,'pre-treatment')$QC$occupancyFilter$cls,'day')
-  expect_equal(parameters(p,'modelling')$randomForest$cls,'day')
+  expect_equal(parameters(p,'pre-treatment')$impute$class$cls,'day')
 })
