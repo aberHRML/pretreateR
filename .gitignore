@@ -1,3 +1,4 @@
+AGENTS.md
 .Rproj.user
 .Rhistory
 .RData
@@ -8,3 +9,7 @@ Meta
 /doc/
 /Meta/
 docs
+/pretreateR.Rcheck/
+/pretreateR_*.tar.gz
+/..Rcheck/
+/README.html
