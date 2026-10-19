@@ -10,7 +10,7 @@ analysisElements()
 A character vector of analysis elements.
 }
 \description{
-Return the analysis elements available in \code{metabolyseR}.
+Return the analysis elements available in \code{pretreateR}.
 }
 \examples{
 analysisElements()
