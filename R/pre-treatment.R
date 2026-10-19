@@ -2,8 +2,6 @@
 setGeneric("pre-treatment", function(x)
   standardGeneric("pre-treatment"))
 
-#' @importFrom missForest missForest
-#' @importFrom stringr str_replace_all
 
 setMethod("pre-treatment", signature = "Analysis",
           function(x){
