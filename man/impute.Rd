@@ -47,7 +47,7 @@ The methods provided here allow both these aspects to be taken into account and 
 
 \examples{
 ## Each of the following examples shows the application of each imputation method and then 
-## a Linear Discriminant Analysis is plotted to show it's effect on the data structure.
+## a PCA diagnostic is plotted to show it's effect on the data structure.
 
 ## Initial example data preparation
 library(metaboData)
@@ -56,15 +56,15 @@ d <- analysisData(abr1$neg[,200:250],abr1$fact) \%>\%
  occupancyMaximum(occupancy = 2/3)
 
 d \%>\% 
- plotLDA(cls = 'day')
+ plotPCA(cls = 'day')
  
 ## Missing value imputation across all samples
 d \%>\% 
  imputeAll(parallel = 'no') \%>\% 
- plotLDA(cls = 'day')
+ plotPCA(cls = 'day')
 
 ## Missing value imputation class-wise
 d \%>\% 
  imputeClass(cls = 'day') \%>\% 
- plotLDA(cls = 'day')
+ plotPCA(cls = 'day')
 }
