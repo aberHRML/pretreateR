@@ -6,7 +6,6 @@
 #' p <- analysisParameters()
 #' 
 #' print(p)
-#' @importFrom methods new
 #' @export
 
 analysisParameters <- function(elements = analysisElements()){
@@ -28,8 +27,6 @@ analysisParameters <- function(elements = analysisElements()){
   }
   
   preTreat <- list()
-  modelling <- list()
-  correlations <- list()
   
   if ('pre-treatment' %in% elements) {
     preTreat <- list(
@@ -48,30 +45,15 @@ analysisParameters <- function(elements = analysisElements()){
     )
   }
   
-  if ('modelling' %in% elements) {
-    modelling <- modellingParameters('randomForest')
-  }
-  if ('correlations' %in% elements) {
-    correlations <- list(
-      method = 'pearson',
-      pAdjustMethod = 'bonferroni',
-      corPvalue = 0.05,
-      minCoef = 0,
-      maxCor = Inf
-    )
-  }
-  
   p <- new('AnalysisParameters',
-           `pre-treatment` = preTreat,
-           modelling = modelling,
-           correlations = correlations
+           `pre-treatment` = preTreat
   )
   
   return(p)
 }
 
 #' Analysis elements
-#' @description Return the analysis elements available in `metabolyseR`.
+#' @description Return the analysis elements available in `pretreateR`.
 #' @return A character vector of analysis elements.
 #' @examples 
 #' analysisElements()
@@ -204,76 +186,6 @@ checkPreTreatmentParameters <- function(value){
     })
 }
 
-checkModellingParameters <- function(value){
-  if (FALSE %in% (names(value) %in%(modellingMethods()))) {
-    methods <- modellingMethods() %>% 
-      str_c('"',.,'"')
-    stop(str_c('List modelling methods names for replacement can only include ',
-         str_c(methods,collapse = ', '),'.'),
-         call. = FALSE)
-  }
-  
-  value %>%
-    names() %>%
-    walk(~{
-      all_parameters <- .x %>%
-        modellingParameters() %>% 
-        .[[1]] %>% 
-        names()
-      parameters <- value[[.x]] %>%
-        names()
-      if (FALSE %in% (parameters %in% all_parameters)) {
-        all_parameters <- all_parameters %>%
-          str_c('"',.,'"')
-        stop(
-          str_c('Parameters for method "',.x,'" can only include ',
-                str_c(all_parameters,collapse = ', '),'.'),
-          call. = FALSE)
-      }
-    })
-}
-
-checkCorrelationParameters <- function(value){
-  if (FALSE %in% (names(value) %in% names(correlationsParameters()))) {
-    p <- names(correlationsParameters()) %>%
-      str_c('"',.,'"')
-    stop(
-      str_c('Correlation parameter values should match',
-            str_c(p,collapse = ', '),
-            '.'),
-      call. = FALSE)
-  }
-  
-  if ('method' %in% names(value)) {
-    methods <- eval(formals(rcorr)$type)
-    if (!(value$method %in% methods)) {
-      methods <- str_c('"',methods,'"')
-      stop(
-        str_c('The value of parameter "method" should be one of ',
-              str_c(methods,collapse = ', '),'.'),
-        call. = FALSE)
-    } 
-  }
-  
-  if ('pAdjustMethod' %in% names(value)) {
-    if (!(value$pAdjustMethod %in% p.adjust.methods)) {
-      methods <- str_c('"',p.adjust.methods,'"')
-      stop(
-        str_c('The value of parameter "pAdjustMethod" should be one of ',
-              str_c(methods,collapse = ', '),'.'),
-        call. = FALSE)
-    } 
-  }
-  
-  if ('corPvalue' %in% names(value)) {
-    if (!is.numeric(value$corPvalue) | length(value$corPvalue) > 1) {
-      stop(
-        'The value of parameter "corPvalue" should be a single numeric value.',
-        call. = FALSE)
-    }  
-  }
-}
-
 checkParameters <- function(value,element){
   
   if (!is.list(value)) {
@@ -284,13 +196,6 @@ checkParameters <- function(value,element){
     checkPreTreatmentParameters(value)
   }
   
-  if (element == 'modelling') {
-    checkModellingParameters(value)
-  }
-  
-  if (element == 'correlations') {
-    checkCorrelationParameters(value)
-  }
 }
 
 #' Change analysis parameters
@@ -322,8 +227,6 @@ setGeneric("changeParameter<-",
              standardGeneric("changeParameter<-"))
 
 #' @rdname changeParameter
-#' @importFrom purrr map_lgl
-#' @importFrom stats p.adjust.methods
 
 setMethod('changeParameter<-',signature = 'AnalysisParameters',
           function(x,parameterName,elements = analysisElements(), value) {
@@ -354,25 +257,6 @@ setMethod('changeParameter<-',signature = 'AnalysisParameters',
                 })
             }
             
-            if ('modelling' %in% elements) {
-              pars <- parameters(x,'modelling') %>%
-                map(~{
-                  p <- .
-                  if (parameterName %in% names(p)) {
-                    p[[parameterName]] <- value
-                  }
-                  return(p)
-                })
-              parameters(x,'modelling') <- pars
-            }
-            
-            if ('correlations' %in% elements) {
-              pars <- names(parameters(x,'correlations'))
-              if (parameterName %in% pars) {
-                parameters(x,'correlations')[[parameterName]] <- value
-              }
-            }
-            
             return(x)
           })
 
@@ -384,7 +268,7 @@ setMethod('changeParameter<-',signature = 'AnalysisParameters',
 #' @param file File name and path to export to
 #' @examples 
 #' ## Import analysis parameters
-#' paramFile <- system.file('defaultParameters.yaml',package = 'metabolyseR')
+#' paramFile <- system.file('defaultParameters.yaml',package = 'pretreateR')
 #' p <- parseParameters(paramFile)
 #' p
 #' 
@@ -392,12 +276,15 @@ setMethod('changeParameter<-',signature = 'AnalysisParameters',
 #' ## Export analysis parameters
 #' exportParameters(p,file = 'analysis_parameters.yaml')
 #' }
-#' @importFrom yaml read_yaml
-#' @importFrom stringr str_remove_all
 #' @export
 
 parseParameters <- function(path){
   par <- read_yaml(path)
+  if (!is.list(par) || is.null(names(par)) ||
+      any(!names(par) %in% analysisElements())) {
+    stop('Parameter files can only contain the "pre-treatment" analysis element.',
+         call. = FALSE)
+  }
   
   par <- par %>%
     map(~{
@@ -406,7 +293,7 @@ parseParameters <- function(path){
     })
   
   if ('pre-treatment' %in% names(par)) {
-    par$preTreat <- par$preTreat %>%
+    par[['pre-treatment']] <- par[['pre-treatment']] %>%
       map(~{
         .x %>%
           map(~{
@@ -427,7 +314,7 @@ parseParameters <- function(path){
   
   for (i in elements) {
     if (i %in% names(par)) {
-      slot(ap,i) <- par[[i]] 
+      parameters(ap,i) <- par[[i]]
     }
   }
   
@@ -441,7 +328,6 @@ setGeneric('exportParameters',function(d,file = 'analysis_parameters.yaml')
   standardGeneric('exportParameters'))
 
 #' @rdname io-parameters
-#' @importFrom yaml write_yaml
 
 setMethod('exportParameters',signature = 'AnalysisParameters',
           function(d,file = 'analysis_parameters.yaml'){
@@ -470,15 +356,6 @@ setMethod('exportParameters',signature = 'AnalysisParameters',
                           .x %>%
                             map(eval)
                         })
-                      return(.x)
-                    })
-                }
-                
-                if (.x == 'modelling') {
-                  params <- params %>%
-                    map(~{
-                      .x <- .x %>%
-                        map(eval)
                       return(.x)
                     })
                 }
@@ -527,7 +404,6 @@ setMethod('exportParameters',signature = 'Analysis',
 #' parameters(ap,'pre-treatment') <- p
 #' 
 #' print(ap)
-#' @importFrom purrr walk
 #' @export
 
 preTreatmentElements <- function(){
@@ -603,73 +479,4 @@ preTreatmentParameters <- function(methods){
         set_names(methods[[.x]])
     }) %>%
     set_names(names(methods))
-}
-
-#' Modelling parameters
-#' @rdname modelling-parameters
-#' @description Retrieve the available modelling methods and parameters.
-#' @param methods character vector of available modelling methods
-#' @examples 
-#' ## Retrieve the available modelling methods
-#' modellingMethods()
-#' 
-#' ## Retrieve the modelling parameters for the anova method
-#' p <- modellingParameters('anova')
-#' 
-#' ## Assign the modelling parameters to analysis parameters
-#' mp <- analysisParameters('modelling')
-#' 
-#' parameters(mp,'modelling') <- p
-#' 
-#' print(mp)
-#' @export
-
-modellingMethods <- function(){
-  getModellingMethods() %>%
-    names()
-}
-
-#' @rdname modelling-parameters
-#' @export
-
-modellingParameters <- function(methods){
-  
-  if (!is.character(methods)) {
-    stop(
-      'Argument "methods" should be a character vector.',
-      call. = FALSE)
-  }
-  
-  if (FALSE %in% (methods %in% modellingMethods())) {
-    stop(
-      str_c('Modelling method not found! Methods should be one of: ',
-            str_c(modellingMethods(),collapse = ', '),
-            '.'))
-  }
-  
-  methods %>%
-    map(~{
-      formals(.) %>%
-        .[-1]
-    }) %>%
-    set_names(methods)
-}
-
-#' Correlations parameters
-#' @description Retrieve the default parameters for correlation analysis.
-#' @examples 
-#' ## Retrieve the default correlation parameters
-#' p <- correlationsParameters()
-#' 
-#' ## Assign the correlation parameters to analysis parameters
-#' cp <- analysisParameters('correlations')
-#' parameters(cp,'correlations') <- p
-#' 
-#' print(cp)
-#' @export
-
-correlationsParameters <- function(){
-  doCorrelations %>%
-    formals() %>%
-    .[-1]
 }
