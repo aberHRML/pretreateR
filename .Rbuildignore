@@ -8,3 +8,7 @@ README.Rmd
 ^codecov\.yml$
 ^doc$
 ^Meta$
+^pretreateR\.Rcheck$
+^pretreateR_.*\.tar\.gz$
+^\.\.Rcheck$
+^README\.html$
