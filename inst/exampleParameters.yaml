@@ -1,10 +1,10 @@
 pre-treatment:
   remove:
-    sample:
+    samples:
       idx: fileOrder
       samples: 1
   remove1:
-    class:
+    classes:
       cls: day
       classes:
         - H
