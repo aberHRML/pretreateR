@@ -28,19 +28,3 @@ pre-treatment:
       seed: 1234.0
   transform:
     TICnorm: {}
-modelling:
-  randomForest:
-    cls: class
-    rf: []
-    reps: 1.0
-    binary: no
-    comparisons: []
-    perm: 0.0
-    returnModels: no
-    seed: 1234.0
-correlations:
-  method: pearson
-  pAdjustMethod: bonferroni
-  corPvalue: 0.05
-  minCoef: 0.0
-  maxCor: .inf
