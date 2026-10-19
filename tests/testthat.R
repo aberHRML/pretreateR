@@ -1,4 +1,4 @@
 library(testthat)
-library(metabolyseR)
+library(pretreateR)
 
-test_check("metabolyseR")
+test_check("pretreateR")
