@@ -61,8 +61,6 @@ setGeneric("QCimpute",
              standardGeneric("QCimpute"))
 
 #' @rdname QC
-#' @importFrom missForest missForest
-#' @importFrom utils capture.output
 
 setMethod('QCimpute',signature = 'AnalysisData',
           function(d, 
@@ -122,7 +120,6 @@ setGeneric("QCremove", function(d,cls = 'class', QCidx = 'QC')
   standardGeneric("QCremove"))
 
 #' @rdname QC
-#' @importFrom stats sd
 
 setMethod('QCremove',signature = 'AnalysisData',
           function(d,cls = 'class', QCidx = 'QC'){
@@ -144,7 +141,6 @@ setGeneric("QCrsdFilter",
              standardGeneric("QCrsdFilter"))
 
 #' @rdname QC
-#' @importFrom stats sd
 
 setMethod('QCrsdFilter',signature = 'AnalysisData',
           function(d,cls = 'class', QCidx = 'QC', RSDthresh = 50){
