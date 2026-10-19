@@ -5,15 +5,11 @@
 \alias{AnalysisParameters-class}
 \title{AnalysisParameters S4 class}
 \description{
-An S4 class to store analysis parameters.
+An S4 class to store pre-treatment parameters.
 }
 \section{Slots}{
 
 \describe{
 \item{\code{pre-treatment}}{list containing parameters for data pre-treatment}
-
-\item{\code{modelling}}{list containing parameters for modelling}
-
-\item{\code{correlations}}{list containing parameters for correlations}
 }}
 
