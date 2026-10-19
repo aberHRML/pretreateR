@@ -1,6 +1,6 @@
 ---
 title: "Metabolomics data pre-treatment"
-subtitle: "`r paste0('metabolyseR v',packageVersion('metabolyseR'))`"
+subtitle: "`r paste0('pretreateR v',packageVersion('pretreateR'))`"
 author: "Jasen Finch"
 date: "`r format(Sys.time(), '%d %B, %Y')`"
 output: 
@@ -36,25 +36,25 @@ This aids both the data quality and integrity.
 It is important that appropriate pre-treatment strategies are used not only for the analytical technique being applied but are also suitable for the statistical or machine learning analyses that are to be utilised.
 Careful consideration of the pre-treatment steps to be undertaken are required as they can have a substantial influence on the results and inferences taken from metabolomic analyses.
 
-Data pre-treatment is the most faceted aspect of the analysis elements in *metabolyseR*.
+Data pre-treatment is the most faceted aspect of the analysis elements in *pretreateR*.
 It is itself made up of a number of elements, which themselves are made up of methods.
 The following document will outline the application of each of these pre-treatment elements for use in exploratory analyses then outline how to apply them in routine analyses.
-For an introduction to the usage of *metabolyseR* for both exploratory and routine analyses, see the introduction vignette using:
+For an introduction to the usage of *pretreateR* for both exploratory and routine analyses, see the introduction vignette using:
 
 ```{r introduction_vignette,eval=FALSE}
-vignette('introduction','metabolyseR')
+vignette('pretreateR',package = 'pretreateR')
 ```
 
 To further supplement this document, a quick start example analysis is also available as a vignette:
 
 ```{r example_analysis,eval=FALSE}
-vignette('quick_start','metabolyseR')
+vignette('quick_start','pretreateR')
 ```
 
 To begin, the package can be loaded using:
 
 ```{r package_load}
-library(metabolyseR)
+library(pretreateR)
 ```
 
 ### Example data
@@ -85,7 +85,7 @@ As can be seen above the data set contains a total of `r nSamples(d)` samples an
 
 The package supports parallel processing using the [future](https://CRAN.R-project.org/package=future) package.
 
-By default, processing by `metabolyseR` will be done seqentially.
+By default, processing by `pretreateR` will be done seqentially.
 However, parallel processing can be activated, prior to analysis, by specifying a parallel implementation using `plan()`.
 The following example specifies using the `multisession` implementation (muliple background R sessions) with two worker processes.
 
@@ -97,7 +97,7 @@ See the future package [documentation](https://CRAN.R-project.org/package=future
 
 ## Pre-treatment elements
 
-The following sections will outline the numerous pre-treatment elements available within *metabolyseR*.
+The following sections will outline the numerous pre-treatment elements available within *pretreateR*.
 There will be examples of their application during exploratory analyses along with useful visualisations.
 These can aid interpretation of when particular treatments should be applied as well as their effect once they have been used. 
 
@@ -227,44 +227,35 @@ Prior to downstream analyses, metabolomics data often require transformation to 
 There are a wide range of transformation methods available that are commonly used for the analysis of metabolomics data.
 These methods are all named with the prefix `transform`.
 
-The effects of a transformation on a data set can be assessed using a supervised classifcation approach.
-The following performs a supervised random forest analysis of the example data and plots the results using both multidimensional scaling (MDS) and reciever operator characteristic (ROC) curves. 
+The effects of a transformation can be inspected with PCA diagnostic plots.
+First remove empty features and inspect the data:
 
-```{r transform_RF}
-d %>%
-  plotSupervisedRF(cls = 'day')
+```{r transform_pca}
+filtered <- d %>% occupancyMaximum(cls = 'day')
+plotPCA(filtered,cls = 'day')
 ```
 
-Alternatively a log10 transformation can be applied prior to analysis:
+A log10 transformation can reduce the influence of highly abundant features:
 
-```{r log10_RF}
-d %>%
-  transformLog10() %>%
-  plotSupervisedRF(cls = 'day')
+```{r log10_pca}
+filtered %>% transformLog10() %>% plotPCA(cls = 'day')
 ```
 
-Or a total ion count (TIC) normalisation where each individual sample is corrected by its TIC.
-This is one method that can be used to account for small variablility in sample concentration. 
+Total ion count (TIC) normalisation corrects each sample by its TIC and can help
+account for differences in sample concentration.
 
-```{r TICnorm_RF}
-d %>%
-  transformTICnorm() %>%
-  plotSupervisedRF(cls = 'day')
+```{r TICnorm_pca}
+filtered %>% transformTICnorm() %>% plotPCA(cls = 'day')
 ```
 
-The margin value is a metric that can be used to assess model perfomance.
-Positive values indicate a models ability, on average, to correctly predict the class labels of the analysed data.
-
-As can be seen in the plots above, the transformations have little effect on the overall structure of the data set.
-However, there are small increases in the margins of the transformed data (model improvement).
-Note that here, a non-parametric machine learning approach has been applied to assess the effects of the transformations on the data.
-Using a different approach such as the parametric analysis Of variance (ANOVA) which different underlying assumptions will likely give different results to the assessment above.
+The appropriate transformation depends on the data and the intended downstream
+analysis. Inspect the diagnostic plots for changes in sample structure and outliers.
 
 ### Sample aggregation
 
 Sample aggregation allows the electronic pooling of samples based on a grouping variables.
 This is useful in situations such as the presence of technical replicates that can be aggregated to reduce the effects of pseudo replication.
-`metabolyseR` provides methods for mean, median and sum aggregation and each starts with the `aggregate` prefix.
+`pretreateR` provides methods for mean, median and sum aggregation and each starts with the `aggregate` prefix.
 
 Below shows a principle component analysis (PCA) plot of the example data coloured by the classes of the `day` sample information column.
 It is first maximum occupancy filtered to remove empty features.
@@ -322,42 +313,31 @@ Missing values can have an important influence on downstream analyses with zero 
 Where and how they are imputed are important considerations and this is highly related to variable occupancy.
 The methods provided here allow both these aspects to be taken into account and utilise Random Forest imputation using the [*missForest*]( https://CRAN.R-project.org/package=missForest) package.
 
-Below shows a Linear Discriminant Analysis (LDA) plot of the example data.
-The eigenvalue (Tw) gives a comparable indication of the separation between the sample classes.
+First inspect the occupancy-filtered data:
 
-```{r lda}
-d %>%
+```{r imputation_pca}
+imputation_data <- d %>%
   keepClasses(cls = 'day',classes = c('H','5')) %>%
-  occupancyMaximum(cls = 'day',occupancy = 2/3) %>%
-  plotLDA(cls = 'day')
+  occupancyMaximum(cls = 'day',occupancy = 2/3)
+plotPCA(imputation_data,cls = 'day')
 ```
 
-The following shows the same, except there is an application of imputation prior to the LDA. 
-The imputed data is based on the data of all the samples present on the data set.
-It shows a very slight drop in the eigenvalue and therefore reduced separation between the sample classes.
+`imputeAll()` estimates missing values using all samples. PCA can be used to
+inspect the resulting sample structure.
 
-```{r impute_all_lda}
-d %>%
-  keepClasses(cls = 'day',classes = c('H','5')) %>%
-  occupancyMaximum(cls = 'day',occupancy = 2/3) %>%
+```{r impute_all_pca}
+imputation_data %>%
   imputeAll(parallel = 'variables') %>%
-  plotLDA(cls = 'day')
+  plotPCA(cls = 'day')
 ```
 
-Imputation accuracy is likely to be reduced if data is sparse or there is underlying class structure where there is significant discrimination.
-Below shows the application imputation prior the LDA, except this time the imputation is class-wise.
-The imputed data is based only on the values of other samples within the class. 
+`imputeClass()` instead uses samples within each class for imputation.
 
-```{r imputed_class_lda}
-d %>%
-  keepClasses(cls = 'day',classes = c('H','5')) %>%
-  occupancyMaximum(cls = 'day',occupancy = 2/3) %>%
+```{r impute_class_pca}
+imputation_data %>%
   imputeClass(cls = 'day') %>%
-  plotLDA(cls = 'day')
+  plotPCA(cls = 'day')
 ```
-
-This shows a slight increase in the eigenvalue with the classes showing greater separation.
-This is likely due to the increased accuracy of the imputed data relative to the class structure.
 
 ### Feature filtering based on quality control (QC) samples
 
@@ -407,7 +387,7 @@ QC %>%
   plotRSD(cls = 'day')
 ```
 
-`metabolyseR` contains a number of methods for applying pre-treatment routines specifically on QC samples and are all prefixed with `QC`.
+`pretreateR` contains a number of methods for applying pre-treatment routines specifically on QC samples and are all prefixed with `QC`.
 These include methods for feature filtering of a data set based the occupancy of the QC class, imputation of the QC class only, feature filtering based in the RSD values of the QC class and removal of only the QC class.
 
 Below shows an example of applying some of these QC methods.
@@ -508,9 +488,9 @@ And secondly the `preTreated()` method.
 preTreated(analysis)
 ```
 
-A supervised random forest analysis can be used to visualise the structure of the resulting pre-treated data.
+PCA can be used to inspect the structure of the resulting pre-treated data.
 
-```{r supervised-rf}
+```{r pre-treated-pca}
 analysis %>%
-  plotSupervisedRF(cls = 'day',type = 'pre-treated')
+  plotPCA(cls = 'day',type = 'pre-treated')
 ```
