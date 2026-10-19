@@ -5,15 +5,9 @@
 \alias{reexports}
 \alias{\%>\%}
 \alias{plan}
-\title{Objects exported from other packages}
-\keyword{internal}
+\title{Re-exported utilities}
 \description{
-These objects are imported from other packages. Follow the links
-below to see their documentation.
-
-\describe{
-  \item{future}{\code{\link[future]{plan}}}
-
-  \item{magrittr}{\code{\link[magrittr:pipe]{\%>\%}}}
-}}
-
+The magrittr pipe and future parallel processing plan used by
+pre-treatment workflows.
+}
+\keyword{internal}
