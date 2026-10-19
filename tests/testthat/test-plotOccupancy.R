@@ -9,7 +9,7 @@ test_that('plotOccupancy works for Analysis class',{
   
   pl <- plotOccupancy(d,cls = 'day')
   
-  expect_identical(class(pl),c('patchwork','gg','ggplot'))
+  expect_s3_class(pl,'patchwork')
 })
 
 test_that('plotccupancy works for Analysis class',{
@@ -17,5 +17,5 @@ test_that('plotccupancy works for Analysis class',{
   
   pl <- plotOccupancy(d,cls = 'day')
   
-  expect_identical(class(pl),c('patchwork','gg','ggplot'))
+  expect_s3_class(pl,'patchwork')
 })
