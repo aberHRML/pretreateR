@@ -410,12 +410,6 @@ setMethod('analysisResults',signature = 'Analysis',
                    call. = FALSE)
             }
             
-            if (element == 'pre-treatment') {
-              d <- preTreated(x)
-            } else {
-              d <- slot(x,element)
-            }
-            
-            return(d)
+            preTreated(x)
           }
 )
