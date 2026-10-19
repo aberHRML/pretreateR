@@ -77,7 +77,6 @@ setGeneric("aggregateSum", function(d,cls = 'class')
 )
 
 #' @rdname aggregate
-#' @importFrom dplyr arrange_all group_by_all
 
 setMethod('aggregateSum',signature = 'AnalysisData',
           function(d,cls = 'class'){
