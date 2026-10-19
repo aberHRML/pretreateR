@@ -24,12 +24,11 @@ test_that('metabolyse-works', {
   expect_true(class(analysis) == 'Analysis')
   expect_equal(nFeatures(analysis,type = 'raw'),11)
   expect_equal(nSamples(analysis,type = 'raw'),20)
-  
-  expect_s3_class(metrics(analysis),'tbl_df')
-  expect_s3_class(predictions(analysis),'tbl_df')
-  expect_s3_class(proximity(analysis),'tbl_df')
-  expect_s3_class(mds(analysis),'tbl_df')
-  expect_s3_class(roc(analysis),'tbl_df')
+  expected <- analysisData(dat, info) %>%
+    occupancyMaximum(cls = 'day') %>%
+    transformTICnorm()
+  expect_equal(preTreated(analysis), expected)
+
 })
 
 test_that('getPreTreatMethods errors if incorrect method specified',{
