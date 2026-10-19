@@ -1,44 +1,38 @@
-Package: metabolyseR
-Title: Methods for Pre-Treatment, Data Mining and Correlation Analyses of Metabolomics Data
+Package: pretreateR
+Title: Methods for Pre-Treatment of Metabolomics Data
 Version: 0.15.4
 Authors@R: person("Jasen", "Finch", email = "jsf9@aber.ac.uk", role = c("aut", "cre"))
-Description: A tool kit for pre-treatment, modelling, feature selection and correlation analyses of metabolomics data.
-URL: https://jasenfinch.github.io/metabolyseR/
-BugReports: https://github.com/jasenfinch/metabolyseR/issues
+Description: A tool kit for pre-treatment and quality control of metabolomics data,
+    including filtering, imputation, normalisation, scaling, aggregation, batch
+    correction and diagnostic plots.
+URL: https://aberhrml.github.io/pretreateR/
+BugReports: https://github.com/aberHRML/pretreateR/issues
 biocViews: Metabolomics
 Depends: R (>= 3.4.0)
-Imports: Hmisc,
-         dplyr,
-         missForest,
-         randomForest,
-         stringr,
-         tibble,
-         tidyr,
-         methods,
-         ggplot2,
-         ggthemes,
-         ggdendro,
-         purrr,
-         doFuture,
-         e1071,
-         forestControl,
-         crayon,
-         yaml,
-         cli,
-         lubridate,
-         ggrepel,
-         patchwork,
-         yardstick,
-         broom,
-         rlang,
-         tidyselect,
-         magrittr,
-         furrr,
-         future
+Imports: cli,
+    crayon,
+    doFuture,
+    dplyr,
+    furrr,
+    future,
+    ggplot2,
+    ggrepel,
+    ggthemes,
+    lubridate,
+    magrittr,
+    methods,
+    missForest,
+    patchwork,
+    purrr,
+    rlang,
+    stringr,
+    tibble,
+    tidyr,
+    tidyselect,
+    yaml
 License: GPL (>= 3)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.2.3
 Suggests: knitr,
     rmarkdown,
     readr,
@@ -52,47 +46,28 @@ Collate: all-classes.R
     aggregate.R
     analysisData.R
     correction.R
-    correlations.R
     impute.R
     info.R
     join.R
     keep.R
-    mds.R
     metabolyse.R
-    metabolyseR.R
-    modelling.R
-    modelling-plots.R
-    nlda.R
+    pretreateR.R
     occupancy.R
     parameters.R
-    plotExplanatoryHeatmap.R
     plotFeature.R
-    plotLDA.R
     plotOccupancy.R
     plotPCA.R
     plotRSD.R
-    plotSupervisedRF.R
     plotTIC.R
     plotting.R
-    plotUnsupervisedRF.R
     pre-treatment.R
-    predict.R
     QC.R
     reexports.R
     remove.R
-    randomForest-permute.R
-    randomForest-classification.R
-    randomForest-regression.R
-    randomForest-internals.R
-    randomForest-unsupervised.R
-    randomForest.R
     rsd.R
-    roc.R
     show-method.R
     split.R
     transform.R
-    tune.R
-    univariate.R
-    modelling-accessors.R
 VignetteBuilder: knitr
 Remotes: jasenfinch/missForest
+Config/roxygen2/version: 8.1.0
