@@ -27,7 +27,7 @@ Import analysis parameters from a \code{.yaml} format file or export an \code{An
 }
 \examples{
 ## Import analysis parameters
-paramFile <- system.file('defaultParameters.yaml',package = 'metabolyseR')
+paramFile <- system.file('defaultParameters.yaml',package = 'pretreateR')
 p <- parseParameters(paramFile)
 p
 
