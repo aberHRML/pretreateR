@@ -114,8 +114,6 @@ setGeneric("occupancy", function(d, cls = 'class')
 )
 
 #' @rdname occupancy
-#' @importFrom dplyr ungroup full_join
-#' @importFrom tidyr drop_na
 
 setMethod('occupancy',signature = 'AnalysisData',
           function(d,cls = 'class'){
