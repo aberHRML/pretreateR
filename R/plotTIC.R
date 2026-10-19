@@ -6,10 +6,6 @@
 #' @param colour information column to provide colour labels
 #' @param type `raw` or `pre-treated` sample data
 #' @param ... arguments to pass to the appropriate method
-#' @importFrom tibble rowid_to_column
-#' @importFrom dplyr group_by summarise
-#' @importFrom ggplot2 scale_fill_manual geom_boxplot
-#' @importFrom stringr str_sub
 #' @examples 
 #' library(metaboData)
 #' 
