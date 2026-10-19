@@ -56,7 +56,6 @@ setGeneric("clsAdd", function(d,cls,value,...)
   standardGeneric("clsAdd"))
 
 #' @rdname cls
-#' @importFrom rlang :=
 
 setMethod('clsAdd',
           signature = 'AnalysisData',
@@ -110,7 +109,6 @@ setGeneric("clsArrange", function(d,cls = 'class', descending = FALSE, ...)
   standardGeneric("clsArrange"))
 
 #' @rdname cls
-#' @importFrom dplyr desc
 
 setMethod('clsArrange',
           signature = 'AnalysisData',
