@@ -30,10 +30,6 @@ setGeneric('plotFeature',
              standardGeneric('plotFeature'))
 
 #' @rdname plotFeature
-#' @importFrom ggplot2 aes geom_point theme_bw element_text guides 
-#' @importFrom ggplot2 scale_fill_manual xlab
-#' @importFrom methods is
-#' @importFrom dplyr pull
 
 setMethod('plotFeature',
           signature = 'AnalysisData',
@@ -131,7 +127,6 @@ setMethod('plotFeature',
 )
 
 #' @rdname plotFeature
-#' @importFrom ggplot2 ggtitle
 
 setMethod('plotFeature',
           signature = 'Analysis',
