@@ -16,7 +16,7 @@
 #' * `imputeClass`: Impute missing values class-wise.
 #' @examples 
 #' ## Each of the following examples shows the application of each imputation method and then 
-#' ## a Linear Discriminant Analysis is plotted to show it's effect on the data structure.
+#' ## a PCA diagnostic is plotted to show it's effect on the data structure.
 #' 
 #' ## Initial example data preparation
 #' library(metaboData)
@@ -25,17 +25,17 @@
 #'  occupancyMaximum(occupancy = 2/3)
 #' 
 #' d %>% 
-#'  plotLDA(cls = 'day')
+#'  plotPCA(cls = 'day')
 #'  
 #' ## Missing value imputation across all samples
 #' d %>% 
 #'  imputeAll(parallel = 'no') %>% 
-#'  plotLDA(cls = 'day')
+#'  plotPCA(cls = 'day')
 #' 
 #' ## Missing value imputation class-wise
 #' d %>% 
 #'  imputeClass(cls = 'day') %>% 
-#'  plotLDA(cls = 'day')
+#'  plotPCA(cls = 'day')
 #' @export
 
 setGeneric("imputeAll", 
@@ -47,10 +47,6 @@ setGeneric("imputeAll",
              standardGeneric("imputeAll"))
 
 #' @rdname impute
-#' @importFrom missForest missForest
-#' @importFrom dplyr select
-#' @importFrom tidyselect all_of
-#' @importFrom doFuture registerDoFuture
 
 setMethod('imputeAll',signature = 'AnalysisData',
           function(d, 
@@ -115,7 +111,6 @@ setGeneric("imputeClass",
              standardGeneric("imputeClass"))
 
 #' @rdname impute
-#' @importFrom furrr furrr_options
 
 setMethod('imputeClass',signature = 'AnalysisData',
           function(d, 
