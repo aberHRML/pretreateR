@@ -1,5 +1,3 @@
-#' @importFrom methods show
-#' @importFrom purrr map_dbl map_chr
 
 setMethod('show',signature = 'AnalysisParameters',
           function(object){
@@ -34,32 +32,6 @@ setMethod('show',signature = 'AnalysisParameters',
               `pre-treatment` <- paste(`pre-treatment`,collapse = '')
             }
             
-            if ('modelling' %in% elements) {
-              modelling <- slot(object,'modelling')
-              modelling <- lapply(modelling,function(x){
-                if (length(x) > 0) {
-                  x <- paste('\t\t',names(x),' = ',x,'\n',sep = '')
-                  x <- paste(x,collapse = '')
-                } else {
-                  x <- ''
-                }
-              })
-              modelling <- paste('\t',
-                                 names(modelling),
-                                 '\n',
-                                 modelling,
-                                 sep = '')
-              modelling <- paste(modelling,collapse = '')
-            }
-            
-            if ('correlations' %in% elements) {
-              correlations <- slot(object,'correlations')
-              correlations <- paste(names(correlations), 
-                                    correlations,sep = ' = ')
-              correlations <- paste('\t',correlations,sep = '')
-              correlations <- paste(correlations,collapse = '\n')
-            }
-            
             elements <- lapply(elements,function(x){
               get(x)
             })
@@ -68,8 +40,6 @@ setMethod('show',signature = 'AnalysisParameters',
           }
 )
 
-#' @importFrom methods show
-#' @importFrom crayon blue bold red
 
 setMethod('show',signature = 'Analysis',
           function(object){
@@ -93,7 +63,7 @@ setMethod('show',signature = 'Analysis',
                         sep = '')
             
             cat('\n',
-                blue('metabolyseR '),
+                blue('pretreateR '),
                 bold(red(str_c('v',object@log$packageVersion %>% 
                                  as.character()))),
                 yellow('\nAnalysis:\n'),
@@ -118,21 +88,6 @@ setMethod('show',signature = 'Analysis',
               cat('\n\tPre-treated Data:\n','\t\t',time,'\n',pD,sep = '')
             }
             
-            if ('modelling' %in% elements) {
-              time <- object@log$modelling
-              mR <- analysisResults(object,element = 'modelling')
-              mR <- str_c('Methods: ',str_c(names(mR),collapse = ','))
-              
-              cat('\n\tModelling:\n','\t\t',time,'\n','\t\t',mR,'\n',sep = '')
-            }
-            
-            if ('correlations' %in% elements) {
-              time <- object@log$correlations
-              corR <- analysisResults(object,element = 'correlations')
-              corR <- paste('\t\tNo. correlations = ',nrow(corR),'\n',sep = '')
-              cat('\n\tCorrelations:\n','\t\t',time,'\n',corR,sep = '')
-            }
-            
           }
 )
 
@@ -145,60 +100,3 @@ setMethod('show',signature = 'AnalysisData',
             cat('\n')
           }
 )
-
-setMethod('show',signature = 'RandomForest',
-          function(object){
-            if (object@type != 'unsupervised') {
-              cat('\nRandom forest',object@type,'\n\n')  
-            } else {
-              cat('\nUnsupervised random forest\n\n')
-            }
-            
-            cat('Samples:\t',nSamples(object),'\n')
-            cat('Features:\t',nFeatures(object),'\n')
-            
-            if (object@type != 'unsupervised') {
-              cat('Response:\t',response(object) %>%
-                    str_c(collapse = ', '),'\n')  
-            }
-            
-            if (object@type == 'classification') {
-              
-              comparisons <- metrics(object)
-              
-              if (nrow(comparisons) > 0){
-                comparisons <- comparisons$comparison %>% 
-                  unique() %>% 
-                  length()
-              } else {
-                comparisons <- 0
-              }
-              
-              cat('# comparisons:\t',comparisons,'\n')
-            }
-            
-            cat('\n')
-          })
-
-setMethod('show',signature = 'Univariate',
-          function(object){
-            cat('\nUnivariate',object@type,'analysis\n\n')  
-            
-            if (nSamples(object) > 0){
-              cat('Samples:\t',nSamples(object),'\n')
-              cat('Features:\t',nFeatures(object),'\n')
-              cat('Responses:\t',importance(object) %>%
-                    .$response %>%
-                    unique() %>%
-                    str_c(collapse = ', '),'\n')  
-              if (object@type != 'linear regression') {
-                cat('# comparisons:\t',importance(object) %>%
-                      .$comparison %>%
-                      unique() %>%
-                      length(),'\n')
-                
-              }  
-            }
-            
-            cat('\n')
-          })
