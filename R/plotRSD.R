@@ -5,11 +5,6 @@
 #' @param cls information column to use for class labels
 #' @param type `raw` or `pre-treated` data to plot 
 #' @param ... arguments to pass to the appropriate method
-#' @importFrom stringr str_extract
-#' @importFrom purrr map
-#' @importFrom stats median
-#' @importFrom ggplot2 geom_histogram geom_text geom_density
-#' @importFrom patchwork plot_layout
 #' @examples 
 #' library(metaboData)
 #' 
